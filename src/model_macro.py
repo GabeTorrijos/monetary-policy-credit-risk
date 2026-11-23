@@ -192,3 +192,39 @@ print("\n--- For-Quarter Model Check ---")
 print(f"Quarters it beat naive: {(error_reduction > 0).sum()} of {len(validation)}")
 print(f"Biggest win: {biggest_win_date} ({error_reduction.max():.4f} pp")
 print(f"Average improvement without that quarter: {average_without_biggest_win:.4f} pp")
+
+# Evaluate the chosen four-quarter model on the later test period.
+final_train = train.dropna(subset=lag4_predictors)
+
+print("\n--- Test Period Model Comparison ---")
+print(f"Training obserations per fitted model: {len(final_train)}")
+print(f"Testing observations: {len(test)}")
+
+naive_test_errors = (
+    test["delinquency_rate"] - test["delinquency_rate_lag1"]
+)
+print(f"Naive test MAE: {naive_test_errors.abs().mean():.4f}")
+
+test_models = {
+    "AR(1)": ["delinquency_rate_lag1"],
+    "four-quarter macro": lag4_predictors,
+}
+
+for model_name, model_predictors in test_models.items():
+    X_final_train = sm.add_constant(
+        final_train[model_predictors],
+        has_constant="add",
+    )
+    final_model = sm.OLS(
+        final_train["delinquency_rate"],
+        X_final_train,
+    ).fit()
+
+    X_final_test = sm.add_constant(
+        test[model_predictors],
+        has_constant="add",
+    )
+    test_predictions = final_model.predict(X_final_test)
+    test_errors = test["delinquency_rate"] - test_predictions
+
+    print(f"{model_name} test MAE: {test_errors.abs().mean():.4f}")
