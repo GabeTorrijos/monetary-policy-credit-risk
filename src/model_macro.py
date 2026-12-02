@@ -284,3 +284,34 @@ fig.savefig(figure_path, dpi=300)
 plt.close(fig)
 
 print(f"\nForecast comparison chart saved to {figure_path}")
+
+# Save the quarterly test forecasts and absolute errors.
+forecast_results = test[
+    ["observation_date", "delinquency_rate"]
+].copy()
+
+forecast_results["naive_forecast"] = test["delinquency_rate_lag1"]
+forecast_results["ar1_forecast"] = forecast_series["AR(1)"]
+forecast_results["macro_lag4_forecast"] = forecast_series["four-quarter macro"]
+
+for forecast_column in (
+    "naive_forecast",
+    "ar1_forecast",
+    "macro_lag4_forecast",
+):
+    forecast_results[f"{forecast_column}_absolute_error"] = (
+        forecast_results["delinquency_rate"]
+        - forecast_results[forecast_column]
+    ).abs()
+
+csv_path = Path("outputs/test_forecast_results.csv")
+csv_path.parent.mkdir(parents=True, exist_ok=True)
+
+forecast_results.to_csv(
+    csv_path,
+    index=False,
+    date_format="%Y-%m-%d",
+)
+
+print(f"\nQuarterly forecast results saved to {csv_path}")
+print(f"Quarters exported: {len(forecast_results)}")
