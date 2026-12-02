@@ -228,3 +228,59 @@ for model_name, model_predictors in test_models.items():
     test_errors = test["delinquency_rate"] - test_predictions
 
     print(f"{model_name} test MAE: {test_errors.abs().mean():.4f}")
+
+# Plot ctual delinquency and the two fitted models' test forecasts.
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+
+forecast_series = {}
+
+for model_name, model_predictors in test_models.items():
+    X_chart_train = sm.add_constant(
+        final_train[model_predictors],
+        has_constant="add",
+    )
+    chart_model = sm.OLS(
+        final_train["delinquency_rate"],
+        X_chart_train,
+    ).fit()
+
+    X_chart_test = sm.add_constant(
+        test[model_predictors],
+        has_constant="add",
+    )
+    forecast_series[model_name] = chart_model.predict(X_chart_test)
+
+fig, ax = plt.subplots(figsize=(11, 6))
+
+ax.plot(
+    test["observation_date"],
+    test["delinquency_rate"],
+    label="Actual delinquency",
+    color="#222222",
+    linewidth=2.5,
+)
+
+for model_name, forecasts in forecast_series.items():
+    ax.plot(
+        test["observation_date"],
+        forecasts,
+        label=model_name,
+        linestyle="--",
+        linewidth=1.8,
+    )
+
+ax.set_title("Commercial Bank Loan Delinquency - Test Period")
+ax.set_xlabel("Year")
+ax.set_ylabel("Delinquency rate (%)")
+ax.legend(frameon=False)
+ax.grid(axis="y", alpha=0.25)
+fig.tight_layout()
+
+figure_path = Path("outputs/figures/test_forecast_comparison.png")
+figure_path.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(figure_path, dpi=300)
+plt.close(fig)
+
+print(f"\nForecast comparison chart saved to {figure_path}")

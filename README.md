@@ -72,6 +72,10 @@ The four-quarter specification was then evaluated on the later 33 test quarters.
 | Naïve persistence | 0.0388 |
 | Four-quarter macro model | 0.2009 |
 
+![Actual delinquency rates compared with AR(1) and four-quarter macro forecasts](outputs/figures/test_forecast_comparison.png)
+
+AR(1) closely tracks actual delinquency during the test period. The four-quarter macro model produces a pronounced downward forecast error in 2021 and overpredicts delinquency during much of the surrounding period.
+
 AR(1) had the lowest test MAE, with naïve persistence close behind. The four-quarter macro model's validation advantage failed to carry into the later period.
 
 The original one-quarter macro model, fitted on 128 training observations, produced a test MAE of 0.0914 and RMSE of 0.1706. Its training sample differs from the 125-observation comparison above.
