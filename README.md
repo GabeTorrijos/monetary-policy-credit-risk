@@ -112,11 +112,12 @@ Additional limitations include the following.
 | `src/model_baseline.py` | AR(1) baseline |
 | `src/model_macro.py` | Macro models, benchmarks, and sensitivity checks |
 | `outputs/figures/` | Generated charts |
-| `sql/` | SQL workspace |
 
-## Run the Models
+## Reproduce the Analysis
 
-From the repository root, create and activate a Python environment, then install dependencies.
+Run these commands from the repository root. The analysis was verified using Python 3.14.3.
+
+Create and activate a virtual environment, then install dependencies.
 
 ```bash
 python -m venv .venv
@@ -124,12 +125,22 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-With `data/processed/monetary_credit_risk.csv` available, run the model scripts.
+The repository includes the raw quarterly CSVs used for the reported results. Create the output folders and rebuild the research dataset.
 
 ```bash
+mkdir -p data/processed outputs/figures
+python src/explore_data.py
+```
+
+Generate the descriptive analysis and run both model scripts.
+
+```bash
+python src/analyze_data.py
 python src/model_baseline.py
 python src/model_macro.py
 ```
+
+The macro model script saves the forecast comparison chart and exports 33 quarters of forecasts and absolute errors to `outputs/test_forecast_results.csv`.
 
 ## Tools
 
